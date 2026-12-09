@@ -57,6 +57,10 @@ jobs:
           version: ${{ github.ref_name }}
           tarball-path: myphoenixapp-${{ github.ref_name }}.tar.gz
           signing-key: ${{ secrets.RELEASE_SIGNING_KEY }}
+          # This app keeps cache_static_manifest (mix assets.deploy runs phx.digest), and a
+          # hot upgrade never reloads that on its own - see "Phoenix applications" in
+          # https://github.com/deployex/deployex/blob/main/guides/docs/hot-upgrades/README.md
+          hot-upgrade-config-change: "true"
 
       - uses: ncipollo/release-action@v1
         with:
