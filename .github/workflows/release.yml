@@ -14,6 +14,19 @@ on:
 
 env:
   MIX_ENV: prod
+  # What the release is signed for. DeployEx refuses a signed current.json unless these are
+  # the name of the application in its deployex.yaml and its account_name, so a file signed
+  # for one environment cannot be copied to another. A real pipeline has one job, and one
+  # RELEASE_SIGNING_KEY, for each environment it releases to.
+  DEPLOYEX_APP: myphoenixapp
+  DEPLOYEX_ENV: local
+
+# One release at a time, in the order the tags were pushed. current.json says when it was
+# signed, and DeployEx refuses one older than the release it deployed last: two runs that
+# finish out of order would leave the older signature as the last one published.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -39,8 +52,8 @@ jobs:
 
       - uses: deployex/sign-release@v2
         with:
-          app-name: myphoenixapp
-          environment: local
+          app-name: ${{ env.DEPLOYEX_APP }}
+          environment: ${{ env.DEPLOYEX_ENV }}
           version: ${{ github.ref_name }}
           tarball-path: myphoenixapp-${{ github.ref_name }}.tar.gz
           signing-key: ${{ secrets.RELEASE_SIGNING_KEY }}
