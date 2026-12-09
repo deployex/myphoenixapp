@@ -37,8 +37,10 @@ jobs:
       - name: Rename artifact
         run: mv _build/prod/myphoenixapp-*.tar.gz myphoenixapp-${{ github.ref_name }}.tar.gz
 
-      - uses: deployex/sign-release@v1
+      - uses: deployex/sign-release@v2
         with:
+          app-name: myphoenixapp
+          environment: local
           version: ${{ github.ref_name }}
           tarball-path: myphoenixapp-${{ github.ref_name }}.tar.gz
           signing-key: ${{ secrets.RELEASE_SIGNING_KEY }}
