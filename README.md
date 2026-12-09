@@ -15,7 +15,7 @@ Ready to run in production? Please [check our deployment guides](https://hexdocs
 
 `.github/workflows/release.yml` is a worked example of
 [signing a monitored-app release for DeployEx][signing-guide]: on a tag push, it builds the
-release and uses [`deployex/sign-release`][sign-release] to write `current.json`, sign it
+release and uses [`deployex/current-json`][current-json] to write `current.json`, sign it
 with this app's own Ed25519 key (the `RELEASE_SIGNING_KEY` repository secret), and publish
 the tarball, `current.json` and `current.json.sig` as a GitHub Release.
 
@@ -63,7 +63,7 @@ openssl pkey -in release-signing-key.pem -pubout -outform DER | tail -c 32 | bas
 ```
 
 [signing-guide]: https://github.com/deployex/deployex/blob/main/guides/docs/yaml/README.md#signing-monitored-app-releases
-[sign-release]: https://github.com/deployex/sign-release
+[current-json]: https://github.com/deployex/current-json
 
 ## Learn more
 
