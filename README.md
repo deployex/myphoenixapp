@@ -20,10 +20,20 @@ tarball's sha256 as `checksum`, sign it with this app's own Ed25519 key (the
 `RELEASE_SIGNING_KEY` repository secret), and publish the tarball, `current.json` and
 `current.json.sig` as a GitHub Release.
 
-Pointing a real DeployEx at this application with `release_public_key` set in `deployex.yaml`
-needs the matching public key, derived from the same private key `RELEASE_SIGNING_KEY` holds:
+Pointing a real DeployEx at this application needs the matching public key, derived from the
+same private key `RELEASE_SIGNING_KEY` holds, set as `release_public_key` for `myphoenixapp` in
+`deployex.yaml`:
+
+```
+hDYBVxyKKS+5jG479kFhgMUfiCue41GW1enhkj826O8=
+```
+
+A new key pair is generated, and the public half derived from it, with:
 
 ```bash
+openssl genpkey -algorithm Ed25519 -out release-signing-key.pem
+gh secret set RELEASE_SIGNING_KEY --repo deployex/myphoenixapp < release-signing-key.pem
+
 openssl pkey -in release-signing-key.pem -pubout -outform DER -out release-signing-key.der
 tail -c 32 release-signing-key.der | base64
 ```
