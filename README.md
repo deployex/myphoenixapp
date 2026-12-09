@@ -15,7 +15,7 @@ Ready to run in production? Please [check our deployment guides](https://hexdocs
 
 `.github/workflows/release.yml` is a worked example of
 [signing a monitored-app release for DeployEx][signing-guide]: on a tag push, it builds the
-release and uses [`deployex/sign-release`][sign-release] to write `current.json`, sign it
+release and uses [`deployex/current-json`][current-json] to write `current.json`, sign it
 with this app's own Ed25519 key (the `RELEASE_SIGNING_KEY` repository secret), and publish
 the tarball, `current.json` and `current.json.sig` as a GitHub Release.
 
@@ -25,12 +25,18 @@ What is signed says which release it is, where it belongs and when it was signed
 {
   "app": "myphoenixapp",
   "env": "local",
-  "version": "0.6.2",
+  "version": "0.6.4",
   "checksum": "<the sha256 of the tarball>",
   "signed_at": 1796000000,
-  "pre_commands": []
+  "pre_commands": [],
+  "hot_upgrade_config_change": true
 }
 ```
+
+`hot_upgrade_config_change` is set on every release, not conditionally: this app keeps
+`cache_static_manifest` (`mix assets.deploy` runs `phx.digest`), and that manifest is cached
+in memory - a hot upgrade never reloads it on its own. See "Phoenix applications" in
+[DeployEx's hot-upgrades guide][hot-upgrades-guide].
 
 DeployEx refuses it unless `app` is the name of this application in its `deployex.yaml`,
 `env` is its `account_name`, the tarball it downloads has that `checksum`, and `signed_at`
@@ -63,7 +69,8 @@ openssl pkey -in release-signing-key.pem -pubout -outform DER | tail -c 32 | bas
 ```
 
 [signing-guide]: https://github.com/deployex/deployex/blob/main/guides/docs/yaml/README.md#signing-monitored-app-releases
-[sign-release]: https://github.com/deployex/sign-release
+[current-json]: https://github.com/deployex/current-json
+[hot-upgrades-guide]: https://github.com/deployex/deployex/blob/main/guides/docs/hot-upgrades/README.md#phoenix-applications
 
 ## Learn more
 

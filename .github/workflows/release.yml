@@ -1,7 +1,7 @@
 name: Release
 
 # Example release pipeline for a monitored application: builds the release, signs
-# current.json with this app's own Ed25519 key via deployex/sign-release, and publishes
+# current.json with this app's own Ed25519 key via deployex/current-json, and publishes
 # everything as a GitHub Release, so that configuring release_public_key for this
 # application in deployex.yaml has something real to verify. This workflow does not
 # upload to S3/GCS/Azure/a local path the way a real deployment would - swap the
@@ -50,13 +50,17 @@ jobs:
       - name: Rename artifact
         run: mv _build/prod/myphoenixapp-*.tar.gz myphoenixapp-${{ github.ref_name }}.tar.gz
 
-      - uses: deployex/sign-release@v2
+      - uses: deployex/current-json@v1
         with:
           app-name: ${{ env.DEPLOYEX_APP }}
           environment: ${{ env.DEPLOYEX_ENV }}
           version: ${{ github.ref_name }}
           tarball-path: myphoenixapp-${{ github.ref_name }}.tar.gz
           signing-key: ${{ secrets.RELEASE_SIGNING_KEY }}
+          # This app keeps cache_static_manifest (mix assets.deploy runs phx.digest), and a
+          # hot upgrade never reloads that on its own - see "Phoenix applications" in
+          # https://github.com/deployex/deployex/blob/main/guides/docs/hot-upgrades/README.md
+          hot-upgrade-config-change: "true"
 
       - uses: ncipollo/release-action@v1
         with:
