@@ -13,20 +13,12 @@ Ready to run in production? Please [check our deployment guides](https://hexdocs
 
 ## Signed releases
 
-`.github/workflows/release.yml` and `scripts/sign_release.sh` are a worked example of
+`.github/workflows/release.yml` is a worked example of
 [signing a monitored-app release for DeployEx][signing-guide]: on a tag push, it builds the
-release, writes `current.json` with the tarball's sha256 as `checksum`, signs it with this
-app's own Ed25519 key (the `RELEASE_SIGNING_KEY` repository secret), and publishes the
-tarball, `current.json` and `current.json.sig` as a GitHub Release.
-
-To try the same signing step locally, against a throwaway key:
-
-```bash
-openssl genpkey -algorithm Ed25519 -out /tmp/test-key.pem
-MIX_ENV=prod mix release
-scripts/sign_release.sh 0.6.1 _build/prod/myphoenixapp-0.6.1.tar.gz /tmp/test-key.pem /tmp/signed
-cat /tmp/signed/current.json
-```
+release and uses [`deployex/sign-release`][sign-release] to write `current.json` with the
+tarball's sha256 as `checksum`, sign it with this app's own Ed25519 key (the
+`RELEASE_SIGNING_KEY` repository secret), and publish the tarball, `current.json` and
+`current.json.sig` as a GitHub Release.
 
 Pointing a real DeployEx at this application with `release_public_key` set in `deployex.yaml`
 needs the matching public key, derived from the same private key `RELEASE_SIGNING_KEY` holds:
@@ -37,6 +29,7 @@ tail -c 32 release-signing-key.der | base64
 ```
 
 [signing-guide]: https://github.com/deployex/deployex/blob/main/guides/docs/yaml/README.md#signing-monitored-app-releases
+[sign-release]: https://github.com/deployex/sign-release
 
 ## Learn more
 

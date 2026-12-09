@@ -1,12 +1,11 @@
 name: Release
 
 # Example release pipeline for a monitored application: builds the release, signs
-# current.json with this app's own Ed25519 key, and publishes everything as a GitHub
-# Release. Demonstrates the recipe DeployEx documents under "Signing monitored-app
-# releases" in https://github.com/deployex/deployex/blob/main/guides/docs/yaml/README.md
-# so that configuring release_public_key for this application in deployex.yaml has
-# something real to verify. This workflow does not upload to S3/GCS/Azure/a local
-# path the way a real deployment would - swap the "Publish" step for that.
+# current.json with this app's own Ed25519 key via deployex/sign-release, and publishes
+# everything as a GitHub Release, so that configuring release_public_key for this
+# application in deployex.yaml has something real to verify. This workflow does not
+# upload to S3/GCS/Azure/a local path the way a real deployment would - swap the
+# "Publish" step for that.
 
 on:
   push:
@@ -38,15 +37,11 @@ jobs:
       - name: Rename artifact
         run: mv _build/prod/myphoenixapp-*.tar.gz myphoenixapp-${{ github.ref_name }}.tar.gz
 
-      - name: Sign current.json
-        env:
-          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
-        run: |
-          key=$(mktemp)
-          trap 'shred -u "$key" 2>/dev/null || rm -f "$key"' EXIT
-          printf '%s\n' "$RELEASE_SIGNING_KEY" > "$key"
-          scripts/sign_release.sh "${{ github.ref_name }}" \
-            "myphoenixapp-${{ github.ref_name }}.tar.gz" "$key" .
+      - uses: deployex/sign-release@v1
+        with:
+          version: ${{ github.ref_name }}
+          tarball-path: myphoenixapp-${{ github.ref_name }}.tar.gz
+          signing-key: ${{ secrets.RELEASE_SIGNING_KEY }}
 
       - uses: ncipollo/release-action@v1
         with:
