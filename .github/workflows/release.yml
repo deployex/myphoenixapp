@@ -1,0 +1,48 @@
+name: Release
+
+# Example release pipeline for a monitored application: builds the release, signs
+# current.json with this app's own Ed25519 key via deployex/sign-release, and publishes
+# everything as a GitHub Release, so that configuring release_public_key for this
+# application in deployex.yaml has something real to verify. This workflow does not
+# upload to S3/GCS/Azure/a local path the way a real deployment would - swap the
+# "Publish" step for that.
+
+on:
+  push:
+    tags:
+      - "*"
+
+env:
+  MIX_ENV: prod
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: erlef/setup-beam@v1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+
+      - name: Install dependencies and build the release
+        run: |
+          mix deps.get
+          mix assets.deploy
+          mix release
+
+      - name: Rename artifact
+        run: mv _build/prod/myphoenixapp-*.tar.gz myphoenixapp-${{ github.ref_name }}.tar.gz
+
+      - uses: deployex/sign-release@v1
+        with:
+          version: ${{ github.ref_name }}
+          tarball-path: myphoenixapp-${{ github.ref_name }}.tar.gz
+          signing-key: ${{ secrets.RELEASE_SIGNING_KEY }}
+
+      - uses: ncipollo/release-action@v1
+        with:
+          artifacts: "myphoenixapp-*.tar.gz, current.json, current.json.sig"
